@@ -1,0 +1,10 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { slots, validateBooking } from '../booking.js';
+const future = '2099-01-10'; const valid = { name: 'Daniel Mejia', email: 'daniel@example.test', date: future, time: '09:00' };
+test('exposes four booking slots', () => assert.equal(slots.length, 4));
+for (const field of ['name', 'email', 'date', 'time']) test(`${field} is required`, () => assert.ok(validateBooking({ ...valid, [field]: '' })[field]));
+test('rejects malformed email', () => assert.ok(validateBooking({ ...valid, email: 'bad' }).email));
+test('rejects past date', () => assert.ok(validateBooking({ ...valid, date: '2000-01-01' }).date));
+test('rejects unknown time', () => assert.ok(validateBooking({ ...valid, time: '10:30' }).time));
+test('accepts complete future booking', () => assert.deepEqual(validateBooking(valid), {}));
+test('blocks exact duplicate booking', () => assert.ok(validateBooking(valid, [valid]).duplicate));
+test('documents seeded case-sensitive duplicate behavior', () => assert.deepEqual(validateBooking({ ...valid, email: 'DANIEL@example.test' }, [valid]), {}));
